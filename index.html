@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OET Türkiye Dictation</title>
+<meta name="description" content="OET Türkiye · Dr Javid – listen and type OET Listening vocabulary.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OET Dictation">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{ /* layout: one centred column, setup card above the practice card */
+ --bg:#f3f5f9;--card:#ffffff;--ink:#16263d;--muted:#5d6b80;--line:#d9dfe8;--brand:#1f3a5f;--accent:#e8503a;--good:#1e7d4f;--goodbg:#e3f4ea;--badbg:#fde8e4;--note:#2f5d8a;
+ --display:"Manrope",system-ui,sans-serif;--body:"Source Sans 3",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1826;--card:#18243a;--ink:#e8edf5;--muted:#9aa8bd;--line:#2c3b55;--brand:#9cc0ee;--accent:#ff7a66;--good:#5fd39a;--goodbg:#163a2a;--badbg:#45211c;--note:#8fbbe8}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1826;--card:#18243a;--ink:#e8edf5;--muted:#9aa8bd;--line:#2c3b55;--brand:#9cc0ee;--accent:#ff7a66;--good:#5fd39a;--goodbg:#163a2a;--badbg:#45211c;--note:#8fbbe8}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--body);padding:20px 16px 48px}
+main{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.btn{background:var(--brand);color:var(--card);border:0;border-radius:10px;padding:11px 18px;font-weight:600;cursor:pointer}
+.btn.alt{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.muted{color:var(--muted)}.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid var(--brand);padding-bottom:8px;font-family:var(--display);font-weight:800;letter-spacing:.04em}
+.top .a{color:var(--brand)}.top .b{color:var(--accent)}
+.intro h1{font-size:1.7rem;line-height:1.2}.intro p{margin:6px 0 0;max-width:62ch}
+</style>
+<div class="top"><span class="a">OET TÜRKİYE</span><span class="b">DR JAVID</span></div>
+<div class="intro">
+<h1>Listening dictation</h1>
+<p class="muted">Listen to the word, type it, check your spelling. British and American spellings both count. a / an / the are optional, and capital letters are not checked.</p>
+</div>
+
+<style>
+.setup{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.setup label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.92rem}
+.setup select{padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-weight:400;min-width:0;width:100%}
+.setup .wide{grid-column:1/-1}
+.chk{flex-direction:row!important;align-items:center;gap:8px!important;font-weight:400!important}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (max-width:520px){.setup{grid-template-columns:1fr}}
+</style>
+<section class="card" id="setup">
+<h2 style="font-size:1.15rem;margin-bottom:12px">Choose what to practise</h2>
+<div class="setup">
+<label class="wide">Topic group<select id="group"><option value="all">All groups</option></select></label>
+<label>Words in this round<select id="size"><option>10</option><option selected>20</option><option>40</option><option value="9999">All in the group</option></select></label>
+<label>Voice<select id="accent"><option value="en-GB">British</option><option value="en-US">American</option><option value="en-AU">Australian</option></select></label>
+<label>Speed<select id="rate"><option value="0.9">Normal</option><option value="0.7">Slow</option></select></label>
+<label class="chk"><input type="checkbox" id="tricky"> Only words with a spelling trap</label>
+<div class="wide row">
+<button class="btn" id="start">Start round</button>
+<button class="btn alt" id="startMiss">Practise my mistakes (<span id="missN">0</span>)</button>
+<span class="muted" id="count"></span>
+</div>
+<p class="wide muted hide" id="nospeech" style="margin:0;color:var(--accent)">This browser cannot read the words aloud here. Open the page in Chrome or Safari and turn the sound on.</p>
+</div>
+</section>
+
+<style>
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.meta{display:flex;justify-content:space-between;font-size:.92rem;margin:8px 0 16px;font-variant-numeric:tabular-nums}
+.play{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.play .big{font-size:1.1rem;padding:14px 22px}
+#answer{width:100%;padding:13px 14px;font-size:1.25rem;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+.fb{margin-top:14px;border-radius:10px;padding:14px}.fb.ok{background:var(--goodbg)}.fb.no{background:var(--badbg)}
+.pill{display:inline-block;font-weight:600;font-size:.85rem;padding:2px 10px;border-radius:99px;color:var(--card)}
+.ok .pill{background:var(--good)}.no .pill{background:var(--accent)}
+.word{font-size:1.6rem;font-family:var(--display);font-weight:600;margin:8px 0 2px;overflow-wrap:anywhere}
+.word b,.miss b{color:var(--accent);font-weight:800}
+.notes{color:var(--note);font-style:italic}
+.yours{margin-top:6px}.yours s{color:var(--muted)}
+</style>
+<section class="card hide" id="quiz">
+<div class="bar"><i id="prog"></i></div>
+<div class="meta"><span id="pos"></span><span id="grp" class="muted"></span><span id="score"></span></div>
+<div class="play">
+<button class="btn big" id="play">▶ Play word</button>
+<button class="btn alt" id="slow">Play slowly</button>
+</div>
+<form id="f" autocomplete="off">
+<label for="answer" class="muted" style="font-size:.9rem">Type what you hear, then press Enter</label>
+<input id="answer" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text">
+<div class="row" style="margin-top:12px">
+<button class="btn" id="check" type="submit">Check</button>
+<button class="btn alt" id="skip" type="button">I don't know</button>
+<button class="btn alt" id="quit" type="button" style="margin-left:auto">End round</button>
+</div>
+</form>
+<div id="fb" class="fb hide" aria-live="polite"></div>
+</section>
+
+<style>
+.sum h2{font-size:1.3rem}.sum .n{font-family:var(--display);font-size:2.4rem;font-weight:800;color:var(--brand);font-variant-numeric:tabular-nums}
+.miss{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.miss li{border-left:4px solid var(--accent);padding:4px 0 4px 12px}
+</style>
+<section class="card sum hide" id="done">
+<h2>Round finished</h2>
+<div class="n" id="final"></div>
+<p class="muted" id="finalTxt" style="margin:0"></p>
+<ul class="miss" id="missList"></ul>
+<div class="row">
+<button class="btn" id="again">Repeat the words I missed</button>
+<button class="btn alt" id="new">New round</button>
+</div>
+</section>
+</main>
+<script>
+const SUBS=[{"m": "1. Symptoms & signs", "n": "Pain – type & quality"}, {"m": "1. Symptoms & signs", "n": "Pain – by location"}, {"m": "1. Symptoms & signs", "n": "Neurological, sensory, memory & speech"}, {"m": "1. Symptoms & signs", "n": "Eye & vision symptoms"}, {"m": "1. Symptoms & signs", "n": "Ear, nose, throat, mouth, voice, taste & smell"}, {"m": "1. Symptoms & signs", "n": "Breathing, cough & heart symptoms"}, {"m": "1. Symptoms & signs", "n": "Digestive symptoms"}, {"m": "1. Symptoms & signs", "n": "Urinary, menstrual & sexual symptoms"}, {"m": "1. Symptoms & signs", "n": "Skin, hair & nail findings"}, {"m": "1. Symptoms & signs", "n": "Muscle, joint, movement & gait"}, {"m": "1. Symptoms & signs", "n": "General: energy, sleep, fever, sweating, swelling, weight"}, {"m": "1. Symptoms & signs", "n": "Mood, emotions & behaviour"}, {"m": "1. Symptoms & signs", "n": "Describing words: severity, timing, colour, texture"}, {"m": "2. Conditions & diagnoses", "n": "Heart & blood vessels"}, {"m": "2. Conditions & diagnoses", "n": "Respiratory"}, {"m": "2. Conditions & diagnoses", "n": "Digestive system & liver"}, {"m": "2. Conditions & diagnoses", "n": "Neurological"}, {"m": "2. Conditions & diagnoses", "n": "Mental health & neurodevelopmental"}, {"m": "2. Conditions & diagnoses", "n": "Bones, joints, muscles & rheumatology"}, {"m": "2. Conditions & diagnoses", "n": "Injuries & accidents"}, {"m": "2. Conditions & diagnoses", "n": "Endocrine, hormones, metabolic & deficiencies"}, {"m": "2. Conditions & diagnoses", "n": "Kidney & urology"}, {"m": "2. Conditions & diagnoses", "n": "Women’s health, pregnancy, fertility & newborn"}, {"m": "2. Conditions & diagnoses", "n": "Skin conditions"}, {"m": "2. Conditions & diagnoses", "n": "Eye conditions"}, {"m": "2. Conditions & diagnoses", "n": "Ear, nose, throat & dental"}, {"m": "2. Conditions & diagnoses", "n": "Infections"}, {"m": "2. Conditions & diagnoses", "n": "Blood, immune system & allergy"}, {"m": "2. Conditions & diagnoses", "n": "Cancer"}, {"m": "2. Conditions & diagnoses", "n": "General disease terms"}, {"m": "3. Body parts & anatomy", "n": "Head, face, eye, ear, mouth & neck"}, {"m": "3. Body parts & anatomy", "n": "Trunk, back, abdomen & pelvis"}, {"m": "3. Body parts & anatomy", "n": "Shoulder, arm & hand"}, {"m": "3. Body parts & anatomy", "n": "Hip, leg & foot"}, {"m": "3. Body parts & anatomy", "n": "Bones, muscles, tendons & joints"}, {"m": "3. Body parts & anatomy", "n": "Internal organs & systems"}, {"m": "4. Tests & investigations", "n": "Tests, scans & lab values"}, {"m": "5. Medications & products", "n": "Drug classes, forms, routes & vaccines"}, {"m": "5. Medications & products", "n": "Generic drug names"}, {"m": "5. Medications & products", "n": "Brand names"}, {"m": "5. Medications & products", "n": "Vitamins, minerals, supplements & herbal"}, {"m": "5. Medications & products", "n": "Creams, ointments & skin / personal-care products"}, {"m": "6. Treatments, procedures & equipment", "n": "Surgery & procedures"}, {"m": "6. Treatments, procedures & equipment", "n": "Therapies"}, {"m": "6. Treatments, procedures & equipment", "n": "Equipment, aids, devices & dressings"}, {"m": "6. Treatments, procedures & equipment", "n": "Care & management words"}, {"m": "7. Occupations & work", "n": "Health professionals & specialties"}, {"m": "7. Occupations & work", "n": "Other occupations"}, {"m": "7. Occupations & work", "n": "Workplace & work life"}, {"m": "8. Family & social situation", "n": "Family, relationships, life events & finances"}, {"m": "9. Food, drink & diet", "n": "Foods"}, {"m": "9. Food, drink & diet", "n": "Drinks"}, {"m": "9. Food, drink & diet", "n": "Diet types & nutrition words"}, {"m": "10. Lifestyle & activities", "n": "Smoking, alcohol, drugs & lifestyle"}, {"m": "10. Lifestyle & activities", "n": "Sports, exercise & fitness"}, {"m": "10. Lifestyle & activities", "n": "Hobbies, travel & social life"}, {"m": "10. Lifestyle & activities", "n": "Movements, positions & daily actions"}, {"m": "11. Environment, objects & numbers", "n": "Triggers, places & everyday objects"}, {"m": "11. Environment, objects & numbers", "n": "Numbers, doses, dates & time"}, {"m": "12. General vocabulary", "n": "General verbs, adjectives & other words"}];
+const $=id=>document.getElementById(id);
+let DATA=[],round=[],i=0,right=0,missed=[],answered=false,voices=[];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let mistakes=store.get('oetdict.mistakes',[]);
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const norm=s=>s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim().replace(/[.,;:!?]+$/,'').replace(/^(a|an|the)\s+/,'');
+const marked=e=>e.r.map(([t,b])=>b?'<b>'+esc(t)+'</b>':esc(t)).join('');
+function fillGroups(){const sel=$('group');let cur='',og;SUBS.forEach((s,k)=>{if(s.m!==cur){cur=s.m;og=document.createElement('optgroup');og.label=s.m;sel.appendChild(og);const o=document.createElement('option');o.value='m:'+s.m;o.textContent='All of: '+s.m.replace(/^\d+\.\s*/,'');og.appendChild(o)}const o=document.createElement('option');o.value=k;o.textContent=s.n;og.appendChild(o)})}
+function pool(){const g=$('group').value,tr=$('tricky').checked;return DATA.filter(e=>(g==='all'||(g.startsWith('m:')?SUBS[e.g].m===g.slice(2):e.g==g))&&(!tr||e.k))}
+function refresh(){const n=pool().length;$('count').textContent=DATA.length?n+' words in this selection':'Loading words…';$('start').disabled=!n;$('missN').textContent=mistakes.length;$('startMiss').disabled=!mistakes.length}
+function shuffle(a){for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
+function loadVoices(){voices=window.speechSynthesis?speechSynthesis.getVoices():[]}
+function say(text,rate){if(!window.speechSynthesis){$('nospeech').classList.remove('hide');return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const lang=$('accent').value;u.lang=lang;
+ const v=voices.find(v=>v.lang.replace('_','-')===lang&&!/compact/i.test(v.name))||voices.find(v=>v.lang.replace('_','-').startsWith(lang))||voices.find(v=>v.lang.startsWith('en'));
+ if(v)u.voice=v;u.rate=rate||parseFloat($('rate').value);speechSynthesis.speak(u)}catch(e){$('nospeech').classList.remove('hide')}}
+function begin(list){round=list;i=0;right=0;missed=[];$('setup').classList.add('hide');$('done').classList.add('hide');$('quiz').classList.remove('hide');show()}
+function show(){answered=false;const e=round[i];$('pos').textContent='Word '+(i+1)+' of '+round.length;$('grp').textContent=SUBS[e.g].n;$('score').textContent=right+' correct';$('prog').style.width=(i/round.length*100)+'%';
+ $('answer').value='';$('answer').disabled=false;$('fb').classList.add('hide');$('check').textContent='Check';$('skip').classList.remove('hide');$('answer').focus();say(e.t)}
+function grade(skip){const e=round[i],typed=$('answer').value,ok=!skip&&[e.t,...(e.a||[])].some(x=>norm(x)===norm(typed));answered=true;
+ const key=e.w;if(ok){right++;mistakes=mistakes.filter(x=>x!==key)}else{missed.push(e);if(!mistakes.includes(key))mistakes.push(key)}store.set('oetdict.mistakes',mistakes);
+ const alt=e.a&&e.a.length?'<div class="muted">Also accepted: '+esc(e.a.join(', '))+'</div>':'';
+ $('fb').className='fb '+(ok?'ok':'no');
+ $('fb').innerHTML='<span class="pill">'+(ok?'Correct':'Not correct')+'</span><div class="word">'+marked(e)+'</div>'+(e.n?'<div class="notes">'+esc(e.n.join('; '))+'</div>':'')+alt+(ok||skip?'':'<div class="yours">You typed: <s>'+esc(typed||'(nothing)')+'</s></div>');
+ $('answer').disabled=true;$('check').textContent=i+1<round.length?'Next word':'See result';$('skip').classList.add('hide');$('score').textContent=right+' correct';$('prog').style.width=((i+1)/round.length*100)+'%';$('check').focus()}
+function finish(){$('quiz').classList.add('hide');$('done').classList.remove('hide');const n=missed.length+right;$('final').textContent=right+' / '+n;
+ $('finalTxt').textContent=n?(missed.length?'Words to look at again:':'Every word correct.'):'No words answered.';
+ $('missList').innerHTML=missed.map(e=>'<li><span>'+marked(e)+'</span>'+(e.n?' <span class="notes">'+esc(e.n.join('; '))+'</span>':'')+'</li>').join('');
+ $('again').classList.toggle('hide',!missed.length);refresh()}
+$('f').addEventListener('submit',ev=>{ev.preventDefault();if(!answered){grade(false)}else{i++;if(i<round.length)show();else finish()}});
+$('skip').addEventListener('click',()=>grade(true));
+$('quit').addEventListener('click',()=>{round=round.slice(0,answered?i+1:i);finish()});
+$('play').addEventListener('click',()=>{say(round[i].t);if(!answered)$('answer').focus()});
+$('slow').addEventListener('click',()=>{say(round[i].t,0.6);if(!answered)$('answer').focus()});
+$('start').addEventListener('click',()=>{const n=parseInt($('size').value,10);begin(shuffle(pool().slice()).slice(0,n))});
+$('startMiss').addEventListener('click',()=>{const l=DATA.filter(e=>mistakes.includes(e.w));if(l.length)begin(shuffle(l).slice(0,40))});
+$('again').addEventListener('click',()=>begin(shuffle(missed.slice())));
+$('new').addEventListener('click',()=>{$('done').classList.add('hide');$('setup').classList.remove('hide');refresh()});
+['group','tricky'].forEach(id=>$(id).addEventListener('change',refresh));
+['group','size','accent','rate'].forEach(id=>$(id).addEventListener('change',()=>store.set('oetdict.'+id,$(id).value)));
+fillGroups();['group','size','accent','rate'].forEach(id=>{const v=store.get('oetdict.'+id,null);if(v!==null&&[...$(id).options].some(o=>o.value==v))$(id).value=v});
+if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}else $('nospeech').classList.remove('hide');
+refresh();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;refresh()}).catch(()=>{$('count').textContent='The word list could not be loaded. Reload the page.'});
+</script>
+</body>
+</html>
